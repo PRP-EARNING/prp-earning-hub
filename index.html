@@ -169,7 +169,7 @@ button.outline{background:transparent;color:var(--green);border:1px solid var(--
 <div class="notice">Submit your sender name and wait for admin approval before accessing available tasks. Approval should only happen after actual payment verification.</div>  
 <h3>Payment Details</h3>  
 <p>Deposit Amount: <strong>₦1500</strong></p><p>Bank: <strong>Opay</strong></p>  
-<p>Account Number:</p><h2 class="green">9110030336</h2>  
+<p>Account Number:</p><h2 class="green">6582413373</h2>  
 <p>Account Name: <strong>Emmanuel nweke</strong></strong></p>  
 <button class="page-button" onclick="copyDepositAccount()">Copy Account Number</button>  
 <hr><h3>Submit Deposit</h3>  
@@ -356,7 +356,7 @@ catch(e){alert(e.message)}
 function page(name){  
 const pages=["dashboardHomePage","tasksPage","DepositPage","withdrawPage","profilePage","historyPage","adminPage","investPage"];  
 pages.forEach(id=>el(id).classList.add("hidden"));  
-if(name==="admin"&&!isAdmin)return;  
+if(name==="admin"&&!)return;  
 const ids={dashboardHome:"dashboardHomePage",tasks:"tasksPage",Deposit:"DepositPage",withdraw:"withdrawPage",profile:"profilePage",history:"historyPage",admin:"adminPage",invest:"investPage"};  
 if(!ids[name])return;  
 el(ids[name]).classList.remove("hidden");  
@@ -535,7 +535,7 @@ async function copyText(value,label){
 try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);alert(label+" copied.")}else window.prompt("Copy "+label+":",value)}  
 catch(e){window.prompt("Copy "+label+":",value)}  
 }  
-async function copyDepositAccount(){await copyText("9110030336","Account number")}  
+async function copyDepositAccount(){await copyText("6582413373","Account number")}  
 async function copyAdminNumber(){await copyText("08072081438","Admin number")}  
   
 /* DEPOSITS */  
