@@ -80,7 +80,7 @@ button.outline{background:transparent;color:var(--green);border:1px solid var(--
 .package-card{border:1px solid var(--green);background:#163b2a;padding:15px;border-radius:12px;margin:12px 0}  
 .package-card h3{margin:4px 0 12px}  
 .package-price{font-size:25px;color:var(--green);font-weight:bold}  
-.demo-label{display:inline-block;background:#594b17;color:#ffe49a;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold}  
+.point-label{display:inline-block;background:#594b17;color:#ffe49a;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold}  
 .progress{height:9px;background:#263b30;border-radius:20px;overflow:hidden;margin:10px 0}  
 .progress div{height:100%;background:var(--green)}  
 @media(min-width:700px){.app-layout{padding:22px}.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}.dashboard-grid .card{margin:0}}  
@@ -168,10 +168,9 @@ button.outline{background:transparent;color:var(--green);border:1px solid var(--
 <h3>Deposit / Unlock Tasks</h3>  
 <div class="notice">Submit your sender name and wait for admin approval before accessing available tasks. Approval should only happen after actual payment verification.</div>  
 <h3>Payment Details</h3>  
-<p>Deposit Amount: <strong>₦1500</strong></p><p>Bank: <strong>Palmpay</strong></p>  
-<p>Account Number:</p><h2 class="green">8059477248</h2>  
-<p>Account Name: <strong>Palmpay
-Sopuruchukwu Joshua mbah</strong></strong></p>  
+<p>Deposit Amount: <strong>₦1500</strong></p><p>Bank: <strong>Momo PSB</strong></p>  
+<p>Account Number:</p><h2 class="green">0884321892</h2>  
+<p>Account Name: <strong>Patience</strong></strong></p>  
 <button class="page-button" onclick="copyDepositAccount()">Copy Account Number</button>  
 <hr><h3>Submit Deposit</h3>  
 <input id="DepositAmount" type="number" min="1" placeholder="Amount deposited (₦)">  
@@ -235,7 +234,14 @@ Sopuruchukwu Joshua mbah</strong></strong></p>
 <h3>Credit User Wallet</h3>  
 <input id="creditUserEmail" type="email" placeholder="User email address">  
 <input id="creditAmount" type="number" min="1" placeholder="credit amount">  
-<button class="page-button" onclick="creditWallet()">Credit Wallet</button>  
+<button class="page-button" onclick="creditWallet()">Credit Wallet</button>
+<div class="card">
+  <h3>Credit User Task Wallet</h3>
+  <input id="creditTaskEmail" type="email" placeholder="User email address">
+  <input id="creditTaskAmount" type="number" placeholder="Amount to add (₦)">
+  <button onclick="adminCreditTaskWallet()">Credit Task Wallet</button>
+</div>
+  
 <p id="CreditMessage" class="small"></p>  
 </section>  <div class="footer">PRP-EARNING HUB • Learn • Complete Tasks • Track Progress</div>  
 </main>  
@@ -515,9 +521,9 @@ const user=await tx.get(userRef);if(!user.exists)throw new Error("User account n
 let reward;  
 if(typeof sub.data().taskReward==="number")reward=sub.data().taskReward;  
 else{const task=await tx.get(taskRef);if(!task.exists)throw new Error("Original task and saved reward are unavailable.");reward=Number(task.data().reward)||0}  
-const balance=Number(user.data().demoPoints)||0;  
+const balance=Number(user.data().Points)||0;  
 tx.update(submissionRef,{status:"approved",approvedAt:firebase.firestore.FieldValue.serverTimestamp()});  
-tx.update(userRef,{demoPoints:balance+reward});  
+tx.update(userRef,{Points:balance+reward});  
 });  
 button.textContent="APPROVED";alert("Task approved. Reward added once.");await loadAdmin();await loadProfile();await loadHistory();await loadTasks();  
 }catch(e){button.disabled=false;button.textContent="Approve Task";alert(e.message)}  
@@ -536,7 +542,7 @@ async function copyText(value,label){
 try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);alert(label+" copied.")}else window.prompt("Copy "+label+":",value)}  
 catch(e){window.prompt("Copy "+label+":",value)}  
 }  
-async function copyDepositAccount(){await copyText("8059477248","Account number")}  
+async function copyDepositAccount(){await copyText("0884321892","Account number")}  
 async function copyAdminNumber(){await copyText("08072081438","Admin number")}  
   
 /* DEPOSITS */  
@@ -609,7 +615,7 @@ tx.update(userRef,updates);
 }  
 tx.update(depositRef,{status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid});  
 });  
-alert(status==="approved"?"Deposit approved. Tasks unlocked and welcome demo credit granted if eligible.":"Deposit rejected.");  
+alert(status==="approved"?"Deposit approved. Tasks unlocked and welcome credit granted if eligible.":"Deposit rejected.");  
 await loadDepositAdmin();await loadDepositHistory();await loadProfile();await loadTasks();  
 }catch(e){button.disabled=false;button.textContent=status==="approved"?"Approve Deposit & Unlock Tasks":"Reject Deposit";alert(e.message)}  
 }  
@@ -669,9 +675,9 @@ const ref=db.collection("withdrawals").doc(id);
 await db.runTransaction(async tx=>{  
 const w=await tx.get(ref);if(!w.exists||w.data().status!=="pending")throw new Error("This withdrawal has already been processed.");  
 const userRef=db.collection("users").doc(w.data().userId),u=await tx.get(userRef);if(!u.exists)throw new Error("User account not found.");  
-const amount=Number(w.data().amount),balance=Number(u.data().demoPoints)||0;  
+const amount=Number(w.data().amount),balance=Number(u.data().Points)||0;  
 if(!Number.isFinite(amount)||amount<=0||amount>balance)throw new Error("Insufficient available balance.");  
-tx.update(userRef,{demoPoints:balance-amount});  
+tx.update(userRef,{Points:balance-amount});  
 tx.update(ref,{status:"approved",reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid});  
 });  
 alert("Withdrawal approved. Balance deducted once.");await loadWithdrawalAdmin();await loadProfile();await loadWithdrawalHistory();  
@@ -1197,5 +1203,35 @@ message("CreditMessage"," wallet credited successfully.cash was transferred.");
 el("creditUserEmail").value="";el("creditAmount").value="";  
 }catch(e){message("CreditMessage","Credit failed: "+e.message)}  
 }  
+async function adminCreditTaskWallet() {
+  if (!isAdmin) return alert("Admin access required.");
+
+  const email = el("creditTaskEmail").value.trim().toLowerCase();
+  const amount = Number(el("creditTaskAmount").value);
+
+  if (!email) return alert("Enter the user's email address.");
+  if (!Number.isFinite(amount) || amount <= 0) return alert("Enter a valid amount greater than 0.");
+
+  try {
+    const snap = await db.collection("users").where("email", "==", email).limit(1).get();
+    if (snap.empty) return alert("No user found with that email.");
+
+    const userDoc = snap.docs[0];
+    const currentTaskBalance = Number(userDoc.data().demoPoints || 0);
+
+    await userDoc.ref.update({
+      demoPoints: currentTaskBalance + amount
+    });
+
+    el("creditTaskEmail").value = "";
+    el("creditTaskAmount").value = "";
+    alert("Credited ₦" + money(amount) + " to " + email + "'s Task Wallet!");
+    await loadProfile();
+  } catch (e) {
+    console.error("Credit task wallet error:", e);
+    alert("Error: " + e.message);
+  }
+}
+
 </script>  </body>  
-</html>  
+</html> 
